@@ -8,10 +8,11 @@ sensitive production data.
 
 The current implementation has important limitations:
 
-- Client-facing HTTP endpoints do not provide authentication or authorization.
-  Anyone who can reach the client API can read, overwrite, or delete data.
+- Client-facing routes require a shared bearer token of at least 32 bytes.
+  This is cluster-wide authentication only: there are no individual identities,
+  roles, key-level permissions, or token rotation. Protect the token as a secret.
 - Inter-node traffic uses a shared secret but plain HTTP; it is not encrypted.
-- The cluster secret must be at least 32 bytes. The daemon now refuses to start
+- The cluster secret and client bearer token must each be at least 32 bytes. The daemon now refuses to start
   when it is missing or too short. Generate it with a cryptographically secure
   random generator, share it only among cluster nodes, and keep it out of source
   control and command history.

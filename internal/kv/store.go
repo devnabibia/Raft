@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/example/raftkv/internal/raft"
+	"github.com/devnabibia/Raft/internal/raft"
 )
 
 type Op string

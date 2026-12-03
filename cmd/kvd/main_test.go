@@ -4,8 +4,8 @@ import "testing"
 
 func TestValidateClusterSecret(t *testing.T) {
 	tests := []struct {
-		name   string
-		secret string
+		name    string
+		secret  string
 		wantErr bool
 	}{
 		{name: "empty", secret: "", wantErr: true},

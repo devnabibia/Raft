@@ -21,6 +21,15 @@ import (
 	"github.com/devnabibia/Raft/internal/transport"
 )
 
+const minClusterSecretBytes = 32
+
+func validateClusterSecret(secret string) error {
+	if len([]byte(secret)) < minClusterSecretBytes {
+		return fmt.Errorf("cluster secret must be at least %d bytes; set KV_CLUSTER_SECRET (or -secret)", minClusterSecretBytes)
+	}
+	return nil
+}
+
 func parsePeers(s string) (map[uint64]string, error) {
 	peers := map[uint64]string{}
 	for _, part := range strings.Split(s, ",") {
@@ -50,7 +59,7 @@ func main() {
 		peersFlag = flag.String("peers", os.Getenv("KV_PEERS"), "all nodes: id=host:port,id=host:port,...")
 		listen    = flag.String("addr", "", "address to listen on (default: this node's address from -peers)")
 		dataDir   = flag.String("data", "", "data directory (default: data/node<id>)")
-		secret    = flag.String("secret", os.Getenv("KV_CLUSTER_SECRET"), "shared secret protecting node-to-node RPCs")
+		secret    = flag.String("secret", os.Getenv("KV_CLUSTER_SECRET"), "shared secret protecting node-to-node RPCs (prefer KV_CLUSTER_SECRET)")
 		heartbeat = flag.Duration("heartbeat", 50*time.Millisecond, "leader heartbeat interval")
 		election  = flag.Duration("election", 300*time.Millisecond, "base election timeout (actual is random in [T,2T))")
 		snapEvery = flag.Int("snapshot-every", 1000, "take a snapshot after this many applied entries (0 = never)")
@@ -72,6 +81,9 @@ func main() {
 	if err != nil {
 		fail("bad configuration", err)
 	}
+	if err := validateClusterSecret(*secret); err != nil {
+		fail("insecure cluster configuration", err)
+	}
 	self, ok := peers[*id]
 	if !ok {
 		fail("bad configuration", fmt.Errorf("-id %d is not listed in -peers", *id))
@@ -81,9 +93,6 @@ func main() {
 	}
 	if *dataDir == "" {
 		*dataDir = fmt.Sprintf("data/node%d", *id)
-	}
-	if *secret == "" {
-		log.Warn("no -secret set: anyone who can reach this port can inject Raft messages. Set -secret (or KV_CLUSTER_SECRET) on every node")
 	}
 
 	ids := make([]uint64, 0, len(peers))
@@ -104,7 +113,11 @@ func main() {
 	root.Handle("/", api.Handler())
 	srv := &http.Server{
 		Addr: *listen, Handler: root,
-		ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 2 * time.Minute,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+		MaxHeaderBytes:    1 << 20,
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

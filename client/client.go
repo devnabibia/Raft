@@ -289,7 +289,9 @@ type NodeStatus struct {
 // Status asks the node at addr about itself.
 func (c *Client) Status(ctx context.Context, addr string) (*NodeStatus, error) {
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+"/status", nil)
-	if c.token != "" { req.Header.Set("Authorization", "Bearer "+c.token) }
+	if c.token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.token)
+	}
 	resp, err := c.hc.Do(req)
 	if err != nil {
 		return nil, err

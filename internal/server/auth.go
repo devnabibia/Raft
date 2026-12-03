@@ -2,8 +2,8 @@ package server
 
 import (
 	"crypto/subtle"
+	"errors"
 	"net/http"
-	"strings"
 )
 
 // RequireBearerToken protects every client API route except the liveness probe.
@@ -27,8 +27,8 @@ func RequireBearerToken(token string, next http.Handler) http.Handler {
 
 // ValidateClientToken requires a high-entropy bearer token of at least 32 bytes.
 func ValidateClientToken(token string) error {
-	if len([]byte(strings.TrimSpace(token))) < 32 {
-		return http.ErrNoCookie // stable non-secret configuration error
+	if len([]byte(token)) < 32 {
+		return errors.New("client token must be at least 32 bytes")
 	}
 	return nil
 }

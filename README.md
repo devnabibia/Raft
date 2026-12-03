@@ -37,16 +37,23 @@ The cut-off node stays at its old term instead of inflating it: that is **Pre-Vo
 
 ## Run a real cluster (3 separate processes)
 
-Open three PowerShell windows in the project folder:
+Open three PowerShell windows in the project folder. Generate a strong shared secret once, then set the
+same value in all three node windows. The secret must contain at least 32 bytes:
 
 ```powershell
 $peers = "1=127.0.0.1:8001,2=127.0.0.1:8002,3=127.0.0.1:8003"
-$env:KV_CLUSTER_SECRET = "change-me"        # shared by all nodes; protects node-to-node RPCs
+$bytes = [byte[]]::new(32)
+[System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+$env:KV_CLUSTER_SECRET = [Convert]::ToHexString($bytes).ToLowerInvariant()
 
 go run ./cmd/kvd -id 1 -peers $peers        # window 1
 go run ./cmd/kvd -id 2 -peers $peers        # window 2
 go run ./cmd/kvd -id 3 -peers $peers        # window 3
 ```
+
+The node refuses to start if the secret is missing or shorter than 32 bytes. Keep it out of source control
+and do not paste it into issue reports. Prefer the environment variable over the `-secret` flag, because
+command-line arguments may be visible to other local processes.
 
 Talk to it from a fourth window:
 
@@ -156,13 +163,16 @@ conflicting log entries never being overwritten. The chaos test on its own caugh
   joint consensus or single-server changes).
 * Snapshots travel in **one message**, so the whole state must fit in memory and in one HTTP body (max 64 MB).
 * Plain HTTP between nodes, protected only by a shared secret. Put it behind a VPN or TLS proxy on untrusted networks.
+* The shared secret must be at least 32 bytes, but this does not encrypt traffic.
 * Safety does not depend on clocks, but liveness needs timeouts to be larger than your network round trip
   (defaults: 50 ms heartbeat, 300-600 ms election timeout).
 * The linearizability checker is exponential in the worst case, so the chaos test uses 14 keys with at most 40
   operations each. It reports "inconclusive" rather than hanging if a history is too concurrent.
 * Developed and tested on **Linux**. The three programs cross-compile for Windows (`GOOS=windows`), but I have not
   run them on Windows.
-* Not production software: there is no TLS, no authentication for clients, no rate limiting and no metrics.
+* Not production software: the client API still has no authentication or authorization, no built-in TLS, no rate
+  limiting and no metrics. Do not expose node ports to the public internet; use private networking and a separately
+  authenticated, TLS-protected gateway.
 
 ## Experiments worth trying
 

@@ -40,10 +40,16 @@ type Client struct {
 
 // New creates a client. addrs are any nodes of the cluster ("host:port"); one is enough, more is safer.
 func New(addrs ...string) *Client {
+	cleanAddrs := make([]string, 0, len(addrs))
+	for _, addr := range addrs {
+		if addr = strings.TrimSpace(addr); addr != "" {
+			cleanAddrs = append(cleanAddrs, addr)
+		}
+	}
 	b := make([]byte, 8)
 	_, _ = rand.Read(b)
 	return &Client{
-		addrs: addrs, id: hex.EncodeToString(b),
+		addrs: cleanAddrs, id: hex.EncodeToString(b),
 		hc: &http.Client{
 			Timeout:       10 * time.Second,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
@@ -81,6 +87,9 @@ type reply struct {
 // do sends one logical request, retrying until it gets a definitive answer or ctx ends.
 // All attempts share the same seq, so the cluster applies a write at most once.
 func (c *Client) do(ctx context.Context, method, path string, body []byte, seq uint64, extraHeaders map[string]string) (*reply, error) {
+	if len(c.addrs) == 0 {
+		return nil, errors.New("raftkv: no cluster addresses configured")
+	}
 	var lastErr error
 	for attempt := 0; ; attempt++ {
 		if err := ctx.Err(); err != nil {

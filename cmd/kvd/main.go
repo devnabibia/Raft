@@ -17,8 +17,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/example/raftkv/internal/server"
-	"github.com/example/raftkv/internal/transport"
+	"github.com/devnabibia/Raft/internal/server"
+	"github.com/devnabibia/Raft/internal/transport"
 )
 
 func parsePeers(s string) (map[uint64]string, error) {

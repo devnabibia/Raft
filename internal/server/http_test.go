@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/example/raftkv/client"
-	"github.com/example/raftkv/internal/server"
-	"github.com/example/raftkv/internal/transport"
+	"github.com/devnabibia/Raft/client"
+	"github.com/devnabibia/Raft/internal/server"
+	"github.com/devnabibia/Raft/internal/transport"
 )
 
 const secret = "test-cluster-secret"

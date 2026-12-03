@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/example/raftkv/internal/raft"
+	"github.com/devnabibia/Raft/internal/raft"
 )
 
 // Handler is implemented by *raft.Node.

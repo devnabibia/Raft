@@ -59,7 +59,7 @@ func main() {
 		peersFlag = flag.String("peers", os.Getenv("KV_PEERS"), "all nodes: id=host:port,id=host:port,...")
 		listen    = flag.String("addr", "", "address to listen on (default: this node's address from -peers)")
 		dataDir   = flag.String("data", "", "data directory (default: data/node<id>)")
-		secret    = flag.String("secret", os.Getenv("KV_CLUSTER_SECRET"), "shared secret protecting node-to-node RPCs (prefer KV_CLUSTER_SECRET)")
+		secret      = flag.String("secret", os.Getenv("KV_CLUSTER_SECRET"), "shared secret protecting node-to-node RPCs (prefer KV_CLUSTER_SECRET)")
 		clientToken = os.Getenv("KV_CLIENT_TOKEN")
 		heartbeat = flag.Duration("heartbeat", 50*time.Millisecond, "leader heartbeat interval")
 		election  = flag.Duration("election", 300*time.Millisecond, "base election timeout (actual is random in [T,2T))")

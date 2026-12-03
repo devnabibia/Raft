@@ -10,8 +10,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/example/raftkv/internal/kv"
-	"github.com/example/raftkv/internal/raft"
+	"github.com/devnabibia/Raft/internal/kv"
+	"github.com/devnabibia/Raft/internal/raft"
 )
 
 type Options struct {

@@ -60,6 +60,7 @@ func main() {
 		listen    = flag.String("addr", "", "address to listen on (default: this node's address from -peers)")
 		dataDir   = flag.String("data", "", "data directory (default: data/node<id>)")
 		secret    = flag.String("secret", os.Getenv("KV_CLUSTER_SECRET"), "shared secret protecting node-to-node RPCs (prefer KV_CLUSTER_SECRET)")
+		clientToken = os.Getenv("KV_CLIENT_TOKEN")
 		heartbeat = flag.Duration("heartbeat", 50*time.Millisecond, "leader heartbeat interval")
 		election  = flag.Duration("election", 300*time.Millisecond, "base election timeout (actual is random in [T,2T))")
 		snapEvery = flag.Int("snapshot-every", 1000, "take a snapshot after this many applied entries (0 = never)")
@@ -83,6 +84,9 @@ func main() {
 	}
 	if err := validateClusterSecret(*secret); err != nil {
 		fail("insecure cluster configuration", err)
+	}
+	if err := server.ValidateClientToken(clientToken); err != nil {
+		fail("insecure client API configuration", err)
 	}
 	self, ok := peers[*id]
 	if !ok {
@@ -110,7 +114,7 @@ func main() {
 	api := &server.API{Node: node, Peers: peers}
 	root := http.NewServeMux()
 	root.Handle("/raft/", transport.Handler(node.Raft(), *secret))
-	root.Handle("/", api.Handler())
+	root.Handle("/", server.RequireBearerToken(clientToken, api.Handler()))
 	srv := &http.Server{
 		Addr: *listen, Handler: root,
 		ReadHeaderTimeout: 5 * time.Second,

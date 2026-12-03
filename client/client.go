@@ -40,7 +40,9 @@ type Client struct {
 }
 
 // New creates a client. addrs are any nodes of the cluster ("host:port"); one is enough, more is safer.
-func New(addrs ...string) *Client { return NewWithToken("", addrs...) }
+func New(addrs ...string) *Client {
+	return NewWithToken("", addrs...)
+}
 
 // NewWithToken creates a client that authenticates with a bearer token.
 func NewWithToken(token string, addrs ...string) *Client {
@@ -206,7 +208,9 @@ func (c *Client) Get(ctx context.Context, key string) (string, error) {
 // GetStale reads from the node at addr without consulting the leader: fast, but possibly out of date.
 func (c *Client) GetStale(ctx context.Context, addr, key string) (string, error) {
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+kvPath("/kv", key)+"?stale=1", nil)
-	if c.token != "" { req.Header.Set("Authorization", "Bearer "+c.token) }
+	if c.token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.token)
+	}
 	resp, err := c.hc.Do(req)
 	if err != nil {
 		return "", err

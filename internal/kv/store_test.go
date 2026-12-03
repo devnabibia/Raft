@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/example/raftkv/internal/raft"
+	"github.com/devnabibia/Raft/internal/raft"
 )
 
 func apply(t *testing.T, s *Store, idx uint64, c Command) Result {

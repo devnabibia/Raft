@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/example/raftkv/internal/raft"
-	"github.com/example/raftkv/internal/server"
+	"github.com/devnabibia/Raft/internal/raft"
+	"github.com/devnabibia/Raft/internal/server"
 )
 
 const (

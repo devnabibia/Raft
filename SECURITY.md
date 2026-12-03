@@ -9,15 +9,25 @@ sensitive production data.
 The current implementation has important limitations:
 
 - Client-facing HTTP endpoints do not provide authentication or authorization.
+  Anyone who can reach the client API can read, overwrite, or delete data.
 - Inter-node traffic uses a shared secret but plain HTTP; it is not encrypted.
+- The cluster secret must be at least 32 bytes. The daemon now refuses to start
+  when it is missing or too short. Generate it with a cryptographically secure
+  random generator, share it only among cluster nodes, and keep it out of source
+  control and command history.
 - There is no built-in TLS termination, rate limiting, audit log, or secrets
   rotation mechanism.
 - Cluster membership is static and must be configured consistently on every
   node.
+- The HTTP client API and operational endpoints (including `/status`) are not
+  access-controlled. HTTP redirects between nodes are also plain HTTP.
 
-Do not expose node ports directly to the public internet. Run nodes only on a
-trusted private network and place authenticated, encrypted access controls in
-front of any client-facing endpoint.
+Do not expose node ports directly to the public internet. For any non-local
+deployment, use a private network or VPN for node-to-node communication, and
+place a separately authenticated and TLS-terminating gateway in front of the
+client API. Restrict firewall rules so only trusted clients and cluster peers
+can reach the relevant ports. This is a containment measure, not a substitute
+for native authentication and TLS.
 
 ## Reporting a vulnerability
 

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/example/raftkv/client"
+	"github.com/devnabibia/Raft/client"
 )
 
 const usage = `usage: kvctl [-addrs host:port,...] [-timeout 10s] <command>

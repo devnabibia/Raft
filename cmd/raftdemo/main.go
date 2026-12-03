@@ -18,9 +18,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/example/raftkv/internal/raft"
-	"github.com/example/raftkv/internal/server"
-	"github.com/example/raftkv/internal/testcluster"
+	"github.com/devnabibia/Raft/internal/raft"
+	"github.com/devnabibia/Raft/internal/server"
+	"github.com/devnabibia/Raft/internal/testcluster"
 )
 
 const help = `

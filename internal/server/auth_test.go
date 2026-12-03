@@ -37,3 +37,15 @@ func TestRequireBearerToken(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateClientToken(t *testing.T) {
+	if err := server.ValidateClientToken(""); err == nil {
+		t.Fatal("empty token must be rejected")
+	}
+	if err := server.ValidateClientToken("too-short"); err == nil {
+		t.Fatal("short token must be rejected")
+	}
+	if err := server.ValidateClientToken("0123456789abcdef0123456789abcdef"); err != nil {
+		t.Fatalf("32-byte token should be accepted: %v", err)
+	}
+}

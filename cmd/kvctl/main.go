@@ -37,6 +37,7 @@ func main() {
 	}
 	addrs := flag.String("addrs", def, "cluster node addresses")
 	timeout := flag.Duration("timeout", 10*time.Second, "overall time allowed for the command")
+	token := flag.String("token", os.Getenv("KV_CLIENT_TOKEN"), "client bearer token (prefer KV_CLIENT_TOKEN)")
 	flag.Usage = func() { fmt.Fprintln(os.Stderr, usage) }
 	flag.Parse()
 	args := flag.Args()
@@ -45,7 +46,7 @@ func main() {
 		os.Exit(2)
 	}
 	list := strings.Split(*addrs, ",")
-	c := client.New(list...)
+	c := client.NewWithToken(*token, list...)
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
 	defer cancel()
 

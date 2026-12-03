@@ -32,6 +32,7 @@ type Client struct {
 	addrs []string
 	hc    *http.Client
 	id    string
+	token string
 
 	mu     sync.Mutex
 	seq    uint64
@@ -40,6 +41,11 @@ type Client struct {
 
 // New creates a client. addrs are any nodes of the cluster ("host:port"); one is enough, more is safer.
 func New(addrs ...string) *Client {
+	return NewWithToken("", addrs...)
+}
+
+// NewWithToken creates a client that authenticates with a bearer token.
+func NewWithToken(token string, addrs ...string) *Client {
 	cleanAddrs := make([]string, 0, len(addrs))
 	for _, addr := range addrs {
 		if addr = strings.TrimSpace(addr); addr != "" {
@@ -49,7 +55,7 @@ func New(addrs ...string) *Client {
 	b := make([]byte, 8)
 	_, _ = rand.Read(b)
 	return &Client{
-		addrs: cleanAddrs, id: hex.EncodeToString(b),
+		addrs: cleanAddrs, id: hex.EncodeToString(b), token: token,
 		hc: &http.Client{
 			Timeout:       10 * time.Second,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
@@ -102,6 +108,9 @@ func (c *Client) do(ctx context.Context, method, path string, body []byte, seq u
 		req, err := http.NewRequestWithContext(ctx, method, "http://"+addr+path, bytes.NewReader(body))
 		if err != nil {
 			return nil, err
+		}
+		if c.token != "" {
+			req.Header.Set("Authorization", "Bearer "+c.token)
 		}
 		if seq != 0 {
 			req.Header.Set("X-Client-Id", c.id)
@@ -199,6 +208,9 @@ func (c *Client) Get(ctx context.Context, key string) (string, error) {
 // GetStale reads from the node at addr without consulting the leader: fast, but possibly out of date.
 func (c *Client) GetStale(ctx context.Context, addr, key string) (string, error) {
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+kvPath("/kv", key)+"?stale=1", nil)
+	if c.token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.token)
+	}
 	resp, err := c.hc.Do(req)
 	if err != nil {
 		return "", err
@@ -277,6 +289,9 @@ type NodeStatus struct {
 // Status asks the node at addr about itself.
 func (c *Client) Status(ctx context.Context, addr string) (*NodeStatus, error) {
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+"/status", nil)
+	if c.token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.token)
+	}
 	resp, err := c.hc.Do(req)
 	if err != nil {
 		return nil, err
